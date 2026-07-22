@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极简番茄钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+            color: #1a202c;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            padding: 24px;
+            margin: 16px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .timer-section {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+        .timer-display {
+            font-size: 72px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-label {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 24px;
+        }
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: #48bb78;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #38a169;
+        }
+        .btn-danger {
+            background: #fc8181;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #f56565;
+        }
+        .btn-sm {
+            padding: 6px 16px;
+            font-size: 13px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+        }
+        .section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #edf2f7;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+        .task-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .task-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .task-input input:focus {
+            border-color: #48bb78;
+        }
+        .task-list {
+            list-style: none;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f7fafc;
+        }
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e0;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .task-checkbox.done {
+            background: #48bb78;
+            border-color: #48bb78;
+            color: white;
+        }
+        .task-checkbox.done::after {
+            content: '✓';
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .task-text {
+            flex: 1;
+            font-size: 15px;
+            color: #2d3748;
+        }
+        .task-text.done {
+            text-decoration: line-through;
+            color: #a0aec0;
+        }
+        .task-delete {
+            background: none;
+            border: none;
+            color: #fc8181;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .task-delete:hover {
+            color: #f56565;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .stat-card {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 4px;
+        }
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .settings-row label {
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: #cbd5e0;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+        .toggle.on {
+            background: #48bb78;
+        }
+        .toggle-knob {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle.on .toggle-knob {
+            left: 22px;
+        }
+        .empty-state {
+            text-align: center;
+            color: #a0aec0;
+            padding: 24px 0;
+            font-size: 14px;
+        }
+        @media (max-width: 400px) {
+            .container { padding: 16px; }
+            .timer-display { font-size: 56px; }
+            .btn { padding: 10px 24px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="timer-section">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-label" id="timerLabel">工作</div>
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startBtn">开始</button>
+                <button class="btn" id="pauseBtn" disabled>暂停</button>
+                <button class="btn btn-danger" id="resetBtn">重置</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">任务</div>
+            <div class="task-input">
+                <input type="text" id="taskInput" placeholder="添加新任务..." maxlength="100">
+                <button class="btn btn-primary btn-sm" id="addTaskBtn">添加</button>
+            </div>
+            <ul class="task-list" id="taskList"></ul>
+        </div>
+
+        <div class="section">
+            <div class="section-title">今日统计</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="pomodoroCount">0</div>
+                    <div class="stat-label">完成番茄</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="interruptCount">0</div>
+                    <div class="stat-label">中断次数</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">设置</div>
+            <div class="settings-row">
+                <label>提示音效</label>
+                <div class="toggle on" id="soundToggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+            <div class="settings-row">
+                <label>工作分钟</label>
+                <input type="number" id="workDuration" value="25" min="1" max="60" style="width:60px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+            </div>
+            <div class="settings-row">
+                <label>休息分钟</label>
+                <input type="number" id="breakDuration" value="5" min="1" max="30" style="width:60px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- 状态 ---
+            const STATE = {
+                workDuration: parseInt(localStorage.getItem('workDuration')) || 25,
+                breakDuration: parseInt(localStorage.getItem('breakDuration')) || 5,
+                timeLeft: parseInt(localStorage.getItem('workDuration')) * 60 || 25 * 60,
+                isRunning: false,
+                isWork: true,
+                pomodoroCount: parseInt(localStorage.getItem('pomodoroCount')) || 0,
+                interruptCount: parseInt(localStorage.getItem('interruptCount')) || 0,
+                tasks: JSON.parse(localStorage.getItem('tasks')) || [],
+                soundEnabled: localStorage.getItem('soundEnabled') !== 'false',
+            };
+
+            let timerInterval = null;
+
+            // --- DOM 引用 ---
+            const timerDisplay = document.getElementById('timerDisplay');
+            const timerLabel = document.getElementById('timerLabel');
+            const startBtn = document.getElementById('startBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const taskInput = document.getElementById('taskInput');
+            const addTaskBtn = document.getElementById('addTaskBtn');
+            const taskList = document.getElementById('taskList');
+            const pomodoroCountEl = document.getElementById('pomodoroCount');
+            const interruptCountEl = document.getElementById('interruptCount');
+            const soundToggle = document.getElementById('soundToggle');
+            const workDurationInput = document.getElementById('workDuration');
+            const breakDurationInput = document.getElementById('breakDuration');
+
+            // --- 音效 (Web Audio API) ---
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+            function playBeep(frequency = 800, duration = 0.15) {
+                if (!STATE.soundEnabled) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = frequency;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch(e) {
+                    // 静默失败
+                }
+            }
+
+            function playStartSound() {
+                playBeep(660, 0.12);
+                setTimeout(() => playBeep(880, 0.12), 150);
+            }
+
+            function playEndSound() {
+                playBeep(880, 0.15);
+                setTimeout(() => playBeep(660, 0.15), 200);
+                setTimeout(() => playBeep(440, 0.2), 400);
+            }
+
+            // --- 渲染函数 ---
+            function formatTime(seconds) {
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function updateTimerDisplay() {
+                timerDisplay.textContent = formatTime(STATE.timeLeft);
+                timerLabel.textContent = STATE.isWork ? '工作' : '休息';
+            }
+
+            function updateStats() {
+                pomodoroCountEl.textContent = STATE.pomodoroCount;
+                interruptCountEl.textContent = STATE.interruptCount;
+            }
+
+            function renderTasks() {
+                taskList.innerHTML = '';
+                if (STATE.tasks.length === 0) {
+                    taskList.innerHTML = '<div class="empty-state">暂无任务，添加一个吧</div>';
+                    return;
+                }
+                STATE.tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'task-item';
+                    const checkbox = document.createElement('div');
+                    checkbox.className = `task-checkbox${task.done ? ' done' : ''}`;
+                    checkbox.addEventListener('click', () => toggleTask(index));
+                    const text = document.createElement('span');
+                    text.className = `task-text${task.done ? ' done' : ''}`;
+                    text.textContent = task.text;
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'task-delete';
+                    delBtn.textContent = '×';
+                    delBtn.addEventListener('click', () => deleteTask(index));
+                    li.appendChild(checkbox);
+                    li.appendChild(text);
+                    li.appendChild(delBtn);
+                    taskList.appendChild(li);
+                });
+            }
+
+            function saveState() {
+                localStorage.setItem('workDuration', STATE.workDuration);
+                localStorage.setItem('breakDuration', STATE.breakDuration);
+                localStorage.setItem('pomodoroCount', STATE.pomodoroCount);
+                localStorage.setItem('interruptCount', STATE.interruptCount);
+                localStorage.setItem('tasks', JSON.stringify(STATE.tasks));
+                localStorage.setItem('soundEnabled', STATE.soundEnabled);
+            }
+
+            // --- 计时逻辑 ---
+            function tick() {
+                STATE.timeLeft--;
+                updateTimerDisplay();
+                if (STATE.timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    STATE.isRunning = false;
+                    if (STATE.isWork) {
+                        STATE.pomodoroCount++;
+                        playEndSound();
+                        STATE.isWork = false;
+                        STATE.timeLeft = STATE.breakDuration * 60;
+                        timerLabel.textContent = '休息';
+                        updateStats();
+                        // 自动开始休息
+                        startTimer();
+                    } else {
+                        playEndSound();
+                        STATE.isWork = true;
+                        STATE.timeLeft = STATE.workDuration * 60;
+                        timerLabel.textContent = '工作';
+                        updateStats();
+                        // 自动开始工作
+                        startTimer();
+                    }
+                    saveState();
+                    updateButtonState();
+                }
+            }
+
+            function startTimer() {
+                if (timerInterval) return;
+                if (STATE.timeLeft <= 0) {
+                    STATE.timeLeft = STATE.isWork ? STATE.workDuration * 60 : STATE.breakDuration * 60;
+                }
+                STATE.isRunning = true;
+                playStartSound();
+                timerInterval = setInterval(tick, 1000);
+                updateButtonState();
+            }
+
+            function pauseTimer() {
+                if (!STATE.isRunning) return;
+                clearInterval(timerInterval);
+                timerInterval = null;
+                STATE.isRunning = false;
+                STATE.interruptCount++;
+                updateStats();
+                saveState();
+                updateButtonState();
+            }
+
+            function resetTimer() {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                STATE.isRunning = false;
+                STATE.isWork = true;
+                STATE.timeLeft = STATE.workDuration * 60;
+                updateTimerDisplay();
+                timerLabel.textContent = '工作';
+                updateButtonState();
+                saveState();
+            }
+
+            function updateButtonState() {
+                startBtn.disabled = STATE.isRunning;
+                pauseBtn.disabled = !STATE.isRunning;
+            }
+
+            // --- 任务操作 ---
+            function addTask() {
+                const text = taskInput.value.trim();
+                if (!text) return;
+                STATE.tasks.push({ text, done: false });
+                taskInput.value = '';
+                renderTasks();
+                saveState();
+            }
+
+            function toggleTask(index) {
+                STATE.tasks[index].done = !STATE.tasks[index].done;
+                renderTasks();
+                saveState();
+            }
+
+            function deleteTask(index) {
+                STATE.tasks.splice(index, 1);
+                renderTasks();
+                saveState();
+            }
+
+            // --- 设置 ---
+            function updateWorkDuration() {
+                const val = parseInt(workDurationInput.value);
+                if (val > 0 && val <= 60) {
+                    STATE.workDuration = val;
+                    if (!STATE.isRunning && STATE.isWork) {
+                        STATE.timeLeft = val * 60;
+                        updateTimerDisplay();
+                    }
+                    saveState();
+                } else {
+                    workDurationInput.value = STATE.workDuration;
+                }
+            }
+
+            function updateBreakDuration() {
+                const val = parseInt(breakDurationInput.value);
+                if (val > 0 && val <= 30) {
+                    STATE.breakDuration = val;
+                    if (!STATE.isRunning && !STATE.isWork) {
+                        STATE.timeLeft = val * 60;
+                        updateTimerDisplay();
+                    }
+                    saveState();
+                } else {
+                    breakDurationInput.value = STATE.breakDuration;
+                }
+            }
+
+            function toggleSound() {
+                STATE.soundEnabled = !STATE.soundEnabled;
+                soundToggle.classList.toggle('on', STATE.soundEnabled);
+                saveState();
+            }
+
+            // --- 初始化 ---
+            function init() {
+                // 设置初始值
+                workDurationInput.value = STATE.workDuration;
+                breakDurationInput.value = STATE.breakDuration;
+                soundToggle.classList.toggle('on', STATE.soundEnabled);
+                STATE.timeLeft = STATE.workDuration * 60;
+                updateTimerDisplay();
+                timerLabel.textContent = '工作';
+                updateStats();
+                renderTasks();
+                updateButtonState();
+
+                // 事件绑定
+                startBtn.addEventListener('click', startTimer);
+                pauseBtn.addEventListener('click', pauseTimer);
+                resetBtn.addEventListener('click', resetTimer);
+                addTaskBtn.addEventListener('click', addTask);
+                taskInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') addTask();
+                });
+                soundToggle.addEventListener('click', toggleSound);
+                workDurationInput.addEventListener('change', updateWorkDuration);
+                breakDurationInput.addEventListener('change', updateBreakDuration);
+
+                // 页面可见性变化时处理音频上下文
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
